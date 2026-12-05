@@ -96,8 +96,9 @@ lecture ; les autres sont comptés comme vus.
   le **Titre** et l'**Adresse du favori le plus récent**, à placer dans un
   message.
 
-Un échec (pas de lien, collection inconnue, jeton refusé) s'affiche en rouge
-dans les journaux de la scène.
+Un échec (pas de lien, collection inconnue, rien à lire, jeton refusé)
+s'affiche en rouge dans les journaux de la scène. Sans nombre de favoris, 5
+sont lus.
 
 ## Exemples de scènes
 

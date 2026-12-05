@@ -141,6 +141,7 @@ test('a deleted bookmark does not make an older one look new; a burst is capped'
   }
   await world.hub.refresh();
   assert.equal(events(world.fake).length, 10, 'ten at most per read');
+  assert.equal(events(world.fake).at(-1).data.url, 'https://example.org/44', 'the newest ones');
   await world.hub.refresh();
   assert.equal(events(world.fake).length, 10, 'the rest is recorded as seen');
   // 50 in the window; one deleted lets the oldest slide in again.
@@ -265,7 +266,8 @@ test('read_latest: the account or one collection, red for an unknown one', async
     latest_url: 'https://www.example.org/recettes/risotto',
   });
   ack = await world.fake.sceneAction('read_latest', { collection: 'Desserts' });
-  assert.deepEqual(ack.data.outputs, { count: 0, bookmarks: '', latest_title: '', latest_url: '' });
+  assert.equal(ack.success, false, 'nothing to read is red');
+  assert.equal(ack.error.fr, 'Aucun favori à lire dans Raindrop.io.');
   ack = await world.fake.sceneAction('read_latest', { collection: 'Nope' });
   assert.equal(ack.success, false);
   assert.match(ack.error.en, /No collection "Nope"/);
@@ -450,4 +452,38 @@ test('a waiting widget before the first answer, and onPoll republishes', async (
   const count = ready.fake.states.length;
   await ready.fake.poll(ready.fake.discoveredDevices[0]);
   assert.equal(ready.fake.states.length, count + 3, 'the three states of the account');
+});
+
+test('review fixes: a link in the trash is saved again; unknown collection of a saved link', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  // The documentation does not say whether /import/url/exists skips the trash.
+  const real = world.hub.client.fetch;
+  world.hub.client.fetch = async (url, init) =>
+    url.endsWith('/import/url/exists')
+      ? new Response(JSON.stringify({ result: true, ids: [900000000] }))
+      : real(url, init);
+  let ack = await world.fake.sceneAction('save_link', { url: 'https://example.org/old' });
+  assert.equal(ack.success, true, JSON.stringify(ack.error));
+  assert.equal(ack.data.outputs.already_saved, false);
+  assert.equal(world.server.state.raindrops.at(-1).collection.$id, -1);
+  ack = await world.fake.sceneAction('save_link', {
+    url: 'https://www.example.org/recettes/risotto',
+    collection: 'Voyages',
+  });
+  assert.equal(ack.success, false, 'a typo in the collection is red, even for a saved link');
+});
+
+test('review fixes: a 403 is a refusal, not a bad token', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  const real = world.hub.client.fetch;
+  world.hub.client.fetch = async (url, init) =>
+    url.endsWith('/raindrop')
+      ? new Response(JSON.stringify({ result: false, errorMessage: 'no access' }), { status: 403 })
+      : real(url, init);
+  const ack = await world.fake.sceneAction('save_link', { url: 'https://example.org/ro' });
+  assert.equal(ack.success, false);
+  assert.equal(ack.error.en, 'Raindrop.io refused the request: no access');
+  assert.equal(world.fake.connectionStatus.connected, true);
 });

@@ -23,6 +23,7 @@ import {
 } from './devices.js';
 import { RaindropClient, RaindropError } from './raindrop/client.js';
 import {
+  TRASH_ID,
   UNSORTED_ID,
   asLink,
   findCollections,
@@ -64,6 +65,8 @@ export const MAX_COLLECTIONS = 30;
 // An import can bring many bookmarks at once: past that many in one read, the
 // rest is recorded as seen without firing.
 export const MAX_EVENTS_PER_READ = 10;
+// Parallel reads of the newest bookmark of the collections.
+const COLLECTION_READS_AT_ONCE = 4;
 // The bookmarks saved by the integration itself are never announced (a scene
 // bound to "New bookmark" that saves one would loop).
 const MAX_OWN = 200;
@@ -286,6 +289,9 @@ export class Hub {
     this.latest = page.items.map(summarizeRaindrop);
     this.widgetLists.clear();
     await this.#readCollectionLatest(client);
+    if (client !== this.client || this.stopped) {
+      return;
+    }
     this.#recover();
     await this.#update();
     await this.#announce(this.latest);
@@ -309,6 +315,7 @@ export class Hub {
    */
   async #readCollectionLatest(client, only) {
     const wanted = only ?? this.#createdCollectionIds();
+    const toRead = [];
     for (const id of wanted) {
       const count = this.countOf(id);
       const inWindow = this.latest.find((b) => b.collectionId === id);
@@ -318,22 +325,31 @@ export class Hub {
       } else if (count === 0) {
         this.collectionLatest.set(id, { count, latest: null });
       } else if (!known || known.count !== count) {
+        toRead.push({ id, count });
+      }
+    }
+    // A few at a time: "Test the connection" waits for this read (30 s).
+    const worker = async () => {
+      while (toRead.length > 0 && client === this.client && !this.rateLimited) {
+        const { id, count } = toRead.shift();
         try {
           const { items } = await client.raindrops(id, 1);
-          this.collectionLatest.set(id, {
-            count,
-            latest: items[0] ? summarizeRaindrop(items[0]) : null,
-          });
+          if (client === this.client) {
+            this.collectionLatest.set(id, {
+              count,
+              latest: items[0] ? summarizeRaindrop(items[0]) : null,
+            });
+          }
         } catch (err) {
           // The counters are right anyway; the title waits for the next read.
           logger.debug(`Latest bookmark of collection ${id} not read: ${err.message}`);
           if (err instanceof RaindropError && err.kind === 'rate_limited') {
             this.#block(err);
-            return;
           }
         }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: COLLECTION_READS_AT_ONCE }, worker));
   }
 
   /** Devices, states and widget from the last read. */
@@ -428,7 +444,9 @@ export class Hub {
     let found = findCollections(this.collections, typed);
     if (found.length === 0 && this.client) {
       // Created since the last read?
-      const fresh = (await this.client.collections()).map(summarizeCollection);
+      const fresh = (await this.client.collections())
+        .map(summarizeCollection)
+        .filter((c) => Number.isFinite(c.id));
       this.collections = fresh;
       found = findCollections(fresh, typed);
     }
@@ -464,7 +482,8 @@ export class Hub {
     // An event Gladys did not take (disconnected, restarting) is not
     // recorded: the next read fires it again.
     const failed = new Set();
-    for (const bookmark of added.slice(0, MAX_EVENTS_PER_READ)) {
+    // Past the cap, the newest ones are announced.
+    for (const bookmark of added.slice(-MAX_EVENTS_PER_READ)) {
       logger.debug(`${TRIGGERS.added}: ${bookmark.id}`);
       try {
         await this.gladys.publishSceneEvent(TRIGGERS.added, this.eventData(bookmark));
@@ -677,11 +696,7 @@ export class Hub {
       return this.latest.slice(0, count);
     }
     const cached = this.widgetLists.get(collectionId);
-    if (
-      cached &&
-      cached.bookmarks.length >= count &&
-      this.now() - cached.at < this.timings.widgetCache
-    ) {
+    if (cached && cached.asked >= count && this.now() - cached.at < this.timings.widgetCache) {
       return cached.bookmarks.slice(0, count);
     }
     if (this.rateLimited) {
@@ -692,7 +707,7 @@ export class Hub {
       const { items } = await client.raindrops(collectionId, count);
       const bookmarks = items.map(summarizeRaindrop);
       if (client === this.client) {
-        this.widgetLists.set(collectionId, { at: this.now(), bookmarks });
+        this.widgetLists.set(collectionId, { at: this.now(), asked: count, bookmarks });
       }
       return bookmarks;
     } catch (err) {
@@ -803,20 +818,28 @@ export class Hub {
     }
     const client = this.#requireClient();
     try {
-      const existing = await client.existing(link);
-      if (existing.length > 0) {
-        const saved = summarizeRaindrop(await client.raindrop(existing[0]));
-        logger.info('Link already saved, left as it is');
-        return { id: saved.id || existing[0], title: saved.title, existed: true };
-      }
+      // The collection first: a typo fails in red, even for a link already saved.
       const collectionId = Number.isInteger(chosen)
         ? chosen
         : await this.resolveCollection(collection);
+      const saved = await this.#alreadySaved(client, link);
+      if (saved) {
+        logger.info('Link already saved, left as it is');
+        return { id: saved.id, title: saved.title, existed: true };
+      }
       const tagNames = parseTags(tags);
       const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 1000) : '';
-      const created = summarizeRaindrop(
-        await client.create({ link, title: cleanTitle, tags: tagNames, collectionId }),
-      );
+      let item;
+      try {
+        item = await client.create({ link, title: cleanTitle, tags: tagNames, collectionId });
+      } catch (err) {
+        if (err instanceof RaindropError && err.kind === 'timeout') {
+          // The request may have reached Raindrop.io.
+          throw new ActionFailure(commandMessage('timeout_save'));
+        }
+        throw err;
+      }
+      const created = summarizeRaindrop(item);
       this.#remember(created.id);
       logger.info(
         `Link saved${collectionId === UNSORTED_ID ? '' : ' in a collection'}` +
@@ -834,6 +857,29 @@ export class Hub {
   }
 
   /**
+   * The bookmark already saved with this link, or null. The documentation
+   * does not say whether `/import/url/exists` skips the trash: a bookmark in
+   * the trash, or gone, does not count.
+   */
+  async #alreadySaved(client, link) {
+    const ids = await client.existing(link);
+    for (const id of ids.slice(0, 3)) {
+      try {
+        const item = await client.raindrop(id);
+        const found = summarizeRaindrop(item);
+        if (found.collectionId !== TRASH_ID && item?.removed !== true) {
+          return { ...found, id: found.id || id };
+        }
+      } catch (err) {
+        if (!(err instanceof RaindropError && err.kind === 'not_found')) {
+          throw err;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
    * The newest bookmarks, of the account or of a collection, for a scene.
    * @returns {Promise<object[]>}
    */
@@ -843,6 +889,9 @@ export class Hub {
       const typed = typeof collection === 'string' ? collection.trim() : '';
       const collectionId = typed === '' ? 0 : await this.resolveCollection(typed);
       const { items } = await client.raindrops(collectionId, count);
+      if (items.length === 0) {
+        throw new ActionFailure(commandMessage('empty'));
+      }
       return items.map(summarizeRaindrop);
     } catch (err) {
       if (err instanceof RaindropError && err.kind === 'rate_limited') {

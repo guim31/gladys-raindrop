@@ -115,7 +115,9 @@ export const COMMAND_ERRORS = {
     unreachable: 'Raindrop.io does not answer: nothing was done.',
     unauthorized: 'Raindrop.io refused the token: nothing was done.',
     rate_limited: 'Raindrop.io limits the requests (120 a minute): try again in a minute.',
-    timeout: 'Raindrop.io answered too late: the bookmark may have been saved anyway.',
+    timeout: 'Raindrop.io answered too late: try again in a moment.',
+    timeout_save: 'Raindrop.io answered too late: the bookmark may have been saved anyway.',
+    empty: 'No bookmark to read in Raindrop.io.',
     rejected: 'Raindrop.io refused the request: {detail}',
     http: 'Raindrop.io answered with an error: {detail}',
     form: 'Update Gladys to 5.2 or later to use this form.',
@@ -128,7 +130,10 @@ export const COMMAND_ERRORS = {
     unreachable: "Raindrop.io ne répond pas : rien n'a été fait.",
     unauthorized: "Raindrop.io a refusé le jeton : rien n'a été fait.",
     rate_limited: 'Raindrop.io limite les requêtes (120 par minute) : réessayez dans une minute.',
-    timeout: 'Raindrop.io a répondu trop tard : le favori a peut-être été enregistré quand même.',
+    timeout: 'Raindrop.io a répondu trop tard : réessayez dans un moment.',
+    timeout_save:
+      'Raindrop.io a répondu trop tard : le favori a peut-être été enregistré quand même.',
+    empty: 'Aucun favori à lire dans Raindrop.io.',
     rejected: 'Raindrop.io a refusé la demande : {detail}',
     http: 'Raindrop.io a répondu par une erreur : {detail}',
     form: 'Mettez Gladys à jour (5.2 ou plus) pour utiliser ce formulaire.',
@@ -141,8 +146,10 @@ export const COMMAND_ERRORS = {
     unauthorized: 'Raindrop.io hat das Token abgelehnt: Es wurde nichts gemacht.',
     rate_limited:
       'Raindrop.io begrenzt die Anfragen (120 pro Minute): Versuch es in einer Minute noch einmal.',
-    timeout:
+    timeout: 'Raindrop.io hat zu spät geantwortet: Versuch es gleich noch einmal.',
+    timeout_save:
       'Raindrop.io hat zu spät geantwortet: Das Lesezeichen wurde vielleicht trotzdem gespeichert.',
+    empty: 'Kein Lesezeichen zum Lesen in Raindrop.io.',
     rejected: 'Raindrop.io hat die Anfrage abgelehnt: {detail}',
     http: 'Raindrop.io hat mit einem Fehler geantwortet: {detail}',
     form: 'Aktualisiere Gladys auf 5.2 oder neuer, um dieses Formular zu nutzen.',
@@ -156,8 +163,10 @@ export const COMMAND_ERRORS = {
     unauthorized: 'Raindrop.io rechazó el token: no se ha hecho nada.',
     rate_limited:
       'Raindrop.io limita las solicitudes (120 por minuto): vuelva a intentarlo en un minuto.',
-    timeout:
+    timeout: 'Raindrop.io respondió demasiado tarde: vuelva a intentarlo en un momento.',
+    timeout_save:
       'Raindrop.io respondió demasiado tarde: puede que el marcador se haya guardado de todos modos.',
+    empty: 'Ningún marcador que leer en Raindrop.io.',
     rejected: 'Raindrop.io rechazó la solicitud: {detail}',
     http: 'Raindrop.io respondió con un error: {detail}',
     form: 'Actualice Gladys a la versión 5.2 o posterior para usar este formulario.',

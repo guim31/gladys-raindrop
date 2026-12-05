@@ -288,3 +288,6 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Le déclencheur `bookmark_added` filtre par appareil de collection (`source: "devices"`) : la donnée
   `collection` de l'événement est l'`external_id` de l'appareil de la collection, même s'il n'est pas
   ajouté. Les favoris enregistrés par l'intégration ne sont pas annoncés (boucle).
+- La doc ne dit pas si `/import/url/exists` ignore la corbeille : chaque id renvoyé est relu
+  (`GET /raindrop/{id}`), un favori à la corbeille (`-99`) ou disparu ne compte pas. Un 403 (collection
+  partagée en lecture seule) est un refus, pas un jeton invalide.

@@ -90,8 +90,8 @@ as seen.
   link), and the **Title** and **Address of the newest bookmark**, to put in a
   message.
 
-A failure (no link, unknown collection, refused token) shows in red in the
-scene logs.
+A failure (no link, unknown collection, nothing to read, refused token) shows
+in red in the scene logs. Without a number of bookmarks, 5 are read.
 
 ## Scene examples
 

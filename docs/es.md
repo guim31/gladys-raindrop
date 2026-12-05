@@ -97,8 +97,9 @@ resto se cuenta como visto.
   enlace), y el **Título** y la **Dirección del marcador más reciente**, para
   ponerlos en un mensaje.
 
-Un fallo (sin enlace, colección desconocida, token rechazado) aparece en rojo
-en los registros de la escena.
+Un fallo (sin enlace, colección desconocida, nada que leer, token rechazado)
+aparece en rojo en los registros de la escena. Sin número de marcadores, se
+leen 5.
 
 ## Ejemplos de escenas
 

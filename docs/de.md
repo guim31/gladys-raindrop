@@ -95,8 +95,8 @@ der Rest gilt als gesehen.
   und Link) sowie **Titel** und **Adresse des neuesten Lesezeichens**, für eine
   Nachricht.
 
-Ein Fehler (kein Link, unbekannte Sammlung, abgelehntes Token) erscheint rot in
-den Logs der Szene.
+Ein Fehler (kein Link, unbekannte Sammlung, nichts zu lesen, abgelehntes Token)
+erscheint rot in den Logs der Szene. Ohne Anzahl werden 5 Lesezeichen gelesen.
 
 ## Szenen-Beispiele
 

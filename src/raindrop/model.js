@@ -4,6 +4,7 @@
 // -----------------------------------------------------------------------------
 
 export const UNSORTED_ID = -1;
+export const TRASH_ID = -99;
 
 const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
 

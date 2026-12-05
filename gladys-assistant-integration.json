@@ -236,10 +236,10 @@
             "es": "Colección"
           },
           "description": {
-            "en": "Empty: any collection. Only the collections added as devices are listed.",
-            "fr": "Vide : toute collection. Seules les collections ajoutées comme appareils sont proposées.",
-            "de": "Leer: jede Sammlung. Nur die als Geräte hinzugefügten Sammlungen werden angeboten.",
-            "es": "Vacío: cualquier colección. Solo se ofrecen las colecciones añadidas como dispositivos."
+            "en": "Empty: any collection. Pick a collection device; the account device never matches.",
+            "fr": "Vide : toute collection. Choisissez un appareil collection ; l'appareil compte ne filtre rien.",
+            "de": "Leer: jede Sammlung. Wähle ein Sammlungsgerät; das Kontogerät passt nie.",
+            "es": "Vacío: cualquier colección. Elija un dispositivo de colección; el de la cuenta nunca coincide."
           }
         }
       ],
@@ -491,7 +491,6 @@
           "key": "count",
           "type": "select",
           "required": false,
-          "default": "5",
           "label": {
             "en": "Number of bookmarks",
             "fr": "Nombre de favoris",

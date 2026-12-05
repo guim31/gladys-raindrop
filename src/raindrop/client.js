@@ -97,7 +97,7 @@ export class RaindropClient {
     const status = response.status;
     const said = typeof data?.errorMessage === 'string' ? data.errorMessage : '';
     const detail = (said || `HTTP ${status}`).replace(/\s+/g, ' ').slice(0, 120);
-    if (status === 401 || status === 403) {
+    if (status === 401) {
       return new RaindropError('unauthorized', `${where}: ${detail}`, { status });
     }
     if (status === 429) {
@@ -111,7 +111,8 @@ export class RaindropClient {
     if (status === 404) {
       return new RaindropError('not_found', `${where}: ${detail}`, { status });
     }
-    if (status === 400) {
+    // 403: refused for this account (a collection shared read only...), not the token.
+    if (status === 400 || status === 403) {
       return new RaindropError('rejected', `${where}: ${detail}`, { status });
     }
     return new RaindropError('http', `${where}: ${detail}`, { status });
