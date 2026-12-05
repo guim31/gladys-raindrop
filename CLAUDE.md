@@ -31,16 +31,20 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+index.js                          SDK wiring only (src/app.js registers the handlers)
+src/app.js                        every SDK handler, wired to the hub (also used by the tests)
+src/hub.js                        the account: reads, devices, states, trigger, actions, status
+src/raindrop/client.js            Raindrop.io REST API v1 (the few calls used), errors, 429
+src/raindrop/model.js             answers -> plain values; names, tags and links typed by users
+src/devices.js                    account device + one device per followed collection
+src/scenes.js                     scene actions save_link and read_latest
+src/widgets.js                    the "bookmarks" widget (counters, list, save form)
+src/texts.js                      every text in en/fr/de/es, ActionFailure
+src/store.js                      /data/raindrop-state.json (bookmarks seen by the trigger)
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and a fake Raindrop.io
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +263,28 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Raindrop.io (cette intégration)
+
+- API REST officielle `https://api.raindrop.io/rest/v1`, jeton de test d'une application
+  (`Authorization: Bearer`), un seul compte. Pas d'OAuth : le jeton de test suffit pour son propre
+  compte. Développée **sans compte** : le faux serveur (`test/helpers/fakeRaindrop.js`) suit la
+  documentation (github.com/raindropio/developer-site) ; seul le 401 a été relevé sur l'API réelle
+  (`{ result: false, status: 401, errorMessage: "Incorrect access_token", auth: false }`, en JSON,
+  avec ou sans jeton).
+- Collections système : `0` = tout sauf la corbeille (lecture seulement), `-1` = Non triés, `-99` =
+  corbeille. Elles n'apparaissent pas dans `GET /collections` ; le compte de Non triés vient de
+  `GET /user/stats` (`items[]._id === -1`). Les collections imbriquées sont dans
+  `GET /collections/childrens`. L'identifiant externe de Non triés est `raindrop-collection:unsorted`.
+- `GET /raindrops/{id}` : `sort=-created`, `perpage` 50 au plus ; la réponse porte `items` et `count`.
+  Le plus récent d'une collection se déduit des 50 plus récents du compte quand il y figure ; sinon
+  un `perpage=1` par appareil ajouté, seulement quand le compteur de la collection a changé.
+- Limite : 120 requêtes par minute et par utilisateur, partagées avec les autres applications de
+  l'utilisateur ; 429 avec `X-RateLimit-Reset` (secondes epoch). Le hub suspend lectures et actions
+  jusque-là (`blockedUntil`), sans requête.
+- `POST /raindrop` crée un doublon si le lien existe déjà : `POST /import/url/exists` d'abord
+  (`{ result: false, ids: [] }` quand rien), et un lien déjà enregistré n'est pas modifié.
+  `pleaseParse: {}` laisse Raindrop.io remplir titre et couverture en arrière-plan.
+- Le déclencheur `bookmark_added` filtre par appareil de collection (`source: "devices"`) : la donnée
+  `collection` de l'événement est l'`external_id` de l'appareil de la collection, même s'il n'est pas
+  ajouté. Les favoris enregistrés par l'intégration ne sont pas annoncés (boucle).

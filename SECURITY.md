@@ -30,6 +30,15 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+What the integration holds: the test token of a Raindrop.io app, kept by
+Gladys in the integration configuration (never logged, never written to
+`/data`). `/data` holds a small JSON file listing the ids of the newest
+bookmarks already seen by the scene trigger. The container only talks to
+`https://api.raindrop.io`. With the token it reads the user, the statistics,
+the collections and the newest bookmarks, and it writes only what a scene
+action or the widget form asks for: a new bookmark, in a collection, with its
+tags. It never deletes, moves nor changes a bookmark.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and Raindrop.io itself.

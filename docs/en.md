@@ -1,61 +1,132 @@
-# Demo Devices Template
+# Raindrop.io
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Connect Gladys to [Raindrop.io](https://raindrop.io), the bookmark manager:
+follow your counters and collections, react when a bookmark is added, and save
+links from your scenes or from the dashboard. Gladys talks to the Raindrop.io
+cloud API over the Internet.
 
-## What you get
+Developed without a Raindrop.io account: tested against a fake server
+faithful to the official API documentation. Feedback welcome on the Gladys
+forum.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Prerequisites
+
+- Gladys Assistant 5.2 or later, with Internet access.
+- A Raindrop.io account (free or Pro).
+- A test token: in Raindrop.io, open **Settings → Integrations**, click
+  **Create new app** (any name, for example `Gladys`), open the app and click
+  **Create test token**. The token gives access to your own account only.
 
 ## Configuration
 
 1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+2. Paste the **Test token**.
+3. **Collections to follow** (optional): the names of the collections that
+   become devices, separated by commas (`Unsorted, Recipes`), upper or lower
+   case alike. Empty: **Unsorted** and your first 30 collections.
+4. **Read Raindrop.io every**: 15 (default), 30 or 60 minutes. New bookmarks
+   are announced at the next read.
+5. **Language of names and messages** sets the feature names (fixed when a
+   device is added) and the texts of the integration. French by default.
+6. Save, then use **Test the connection**: it shows your name, the number of
+   bookmarks and collections, and the followed collections it cannot find.
+7. In the **Discovery** tab, add the devices you want.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## Devices
 
-## Actions
+**Raindrop.io** (your account):
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+| Feature            | Value                                        |
+| ------------------ | -------------------------------------------- |
+| Bookmarks          | number of bookmarks, trash excepted          |
+| Unsorted bookmarks | bookmarks in **Unsorted**, still to be filed |
+| Latest bookmark    | title of the newest bookmark, or "None"      |
 
-## Scenes
+**Raindrop.io · _collection_** (one per followed collection, **Unsorted**
+included):
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+| Feature         | Value                                                     |
+| --------------- | --------------------------------------------------------- |
+| Bookmarks       | number of bookmarks in the collection                     |
+| Latest bookmark | title of the newest bookmark of the collection, or "None" |
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+The counters keep their history: a chart shows how your reading list grows.
 
-## Dashboard
+## Dashboard widget
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+**Raindrop.io**: the counters, the six newest bookmarks and a **Save a link**
+button. In the widget settings, **Collection** shows one collection only (its
+name in Gladys, its counter and its newest bookmarks); **Show the counters**
+and **Show the Save button** hide those blocks. Tap a bookmark to read its
+description and open the link. **Save a link** opens a form: a link and tags
+(separated by commas); the link is saved in the collection of the widget, or in
+**Unsorted**.
+
+## Scene triggers
+
+- **New Raindrop.io bookmark**: a bookmark is added to Raindrop.io, from the
+  browser extension, the mobile app or the web app. The **Collection** filter
+  keeps only one collection (the collections added as devices are offered);
+  empty, any collection. The bookmarks saved by this integration are not
+  announced.
+
+Variables: **Title**, **Link**, **Website**, **Description**, **Tags**
+(separated by commas), **Collection** (its name) and **Bookmark id**.
+
+The first read after the installation is silent: the bookmarks already there
+are not announced. At most ten events are fired per read; the rest is counted
+as seen.
+
+## Scene actions
+
+- **Save a link in Raindrop.io**: **Link** (required), and optionally
+  **Title** (empty: Raindrop.io reads the title of the page), **Collection**
+  (the name of an existing collection; empty: **Unsorted**) and **Tags**
+  (separated by commas). Returns **Bookmark id**, **Title** and **Already
+  saved**: a link already in Raindrop.io is left as it is, without a duplicate.
+- **Read the latest Raindrop.io bookmarks**: **Collection** (empty: every
+  collection) and **Number of bookmarks** (1, 3, 5 or 10). Returns the
+  **Number of bookmarks read**, the **Bookmarks, one per line** (title and
+  link), and the **Title** and **Address of the newest bookmark**, to put in a
+  message.
+
+A failure (no link, unknown collection, refused token) shows in red in the
+scene logs.
+
+## Scene examples
+
+- **Camera clips**: a camera integration that gives the link of its clips
+  (Frigate, Shinobi…) fires its trigger → **Save a link in Raindrop.io** with
+  that link, collection `Camera`, tag `doorbell`.
+- **Morning digest**: every day at 8:00 → **Read the latest Raindrop.io
+  bookmarks** of `To read`, 3 bookmarks → send a message with **Bookmarks, one
+  per line**.
+- **Inbox to sort**: every Sunday at 10:00 → continue only if **Unsorted
+  bookmarks** is above 20 → send a message "Time to sort Raindrop.io".
+- **New recipe**: trigger **New Raindrop.io bookmark**, collection
+  `Recipes` → send a message "New recipe: {{triggerEvent.data.title}}
+  {{triggerEvent.data.url}}".
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **"Raindrop.io refused the token"**: the token was deleted or mistyped. In
+  Raindrop.io → Settings → Integrations, open your app and create a new test
+  token.
+- **"Raindrop.io limits the requests"**: the API allows 120 requests a minute
+  per user, shared with your other Raindrop.io apps. The integration waits for
+  the time Raindrop.io gives, then reads again by itself.
+- **"Raindrop.io does not answer"**: check that Gladys reaches the Internet.
+- **"No collection … in Raindrop.io"**: the collection name of the scene
+  action must match an existing collection. Create it in Raindrop.io first.
+- To see more in the logs of the integration, set `LOG_LEVEL=debug`.
+
+## Limits
+
+- One Raindrop.io account: the owner of the token.
+- The trigger fires at the next read (15 minutes by default), not instantly:
+  the Raindrop.io API pushes nothing.
+- A read takes five requests, plus one per added collection device whose count
+  changed and whose newest bookmark is not among the 50 newest of the account:
+  far below the 120 requests a minute of the API.
+- The integration never deletes, moves nor changes a bookmark.
+- Not affiliated with Raindrop.io.

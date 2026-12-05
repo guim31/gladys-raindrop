@@ -1,177 +1,647 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Raindrop.io",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Your Raindrop.io bookmarks in Gladys: counters, collections, new bookmarks, links saved by scene.",
+    "fr": "Vos favoris Raindrop.io dans Gladys : compteurs, collections, nouveaux favoris, ajout par scène.",
+    "de": "Deine Raindrop.io-Lesezeichen in Gladys: Zähler, Sammlungen, neue Lesezeichen, Speichern per Szene.",
+    "es": "Sus marcadores Raindrop.io en Gladys: contadores, colecciones, nuevos marcadores, escenas."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-raindrop:1.0.0",
+  "gladys_version": ">=5.2.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-raindrop/main/cover.png",
+  "categories": ["services"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connect Raindrop.io",
+        "fr": "Connecter Raindrop.io",
+        "de": "Raindrop.io verbinden",
+        "es": "Conectar Raindrop.io"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "In Raindrop.io, open Settings → Integrations, create an app (any name), open it and click \"Create test token\". Paste that token below. The integration reads your counters, collections and newest bookmarks, and saves the links your scenes send it.",
+        "fr": "Dans Raindrop.io, ouvrez Settings → Integrations, créez une application (nom libre), ouvrez-la et cliquez sur « Create test token ». Collez ce jeton ci-dessous. L'intégration lit vos compteurs, vos collections et vos derniers favoris, et enregistre les liens que vos scènes lui envoient.",
+        "de": "Öffne in Raindrop.io Settings → Integrations, erstelle eine App (beliebiger Name), öffne sie und klicke auf „Create test token“. Füge das Token unten ein. Die Integration liest deine Zähler, Sammlungen und neuesten Lesezeichen und speichert die Links, die deine Szenen ihr schicken.",
+        "es": "En Raindrop.io, abra Settings → Integrations, cree una aplicación (cualquier nombre), ábrala y haga clic en «Create test token». Pegue ese token abajo. La integración lee sus contadores, sus colecciones y sus últimos marcadores, y guarda los enlaces que le envían sus escenas."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://app.raindrop.io/settings/integrations",
+          "label": {
+            "en": "Raindrop.io integrations",
+            "fr": "Intégrations Raindrop.io",
+            "de": "Raindrop.io-Integrationen",
+            "es": "Integraciones de Raindrop.io"
+          }
+        },
+        {
+          "url": "https://developer.raindrop.io/",
+          "label": {
+            "en": "Raindrop.io API",
+            "fr": "API de Raindrop.io",
+            "de": "Raindrop.io-API",
+            "es": "API de Raindrop.io"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "api_token",
+      "type": "secret",
+      "label": {
+        "en": "Test token",
+        "fr": "Jeton de test",
+        "de": "Test-Token",
+        "es": "Token de prueba"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Settings → Integrations → your app → Create test token.",
+        "fr": "Settings → Integrations → votre application → Create test token.",
+        "de": "Settings → Integrations → deine App → Create test token.",
+        "es": "Settings → Integrations → su aplicación → Create test token."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "collections",
+      "type": "string",
+      "label": {
+        "en": "Collections to follow",
+        "fr": "Collections suivies",
+        "de": "Verfolgte Sammlungen",
+        "es": "Colecciones seguidas"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "placeholder": {
+        "en": "e.g. Unsorted, Recipes",
+        "fr": "ex. Non triés, Recettes",
+        "de": "z. B. Unsortiert, Rezepte",
+        "es": "p. ej. Sin ordenar, Recetas"
+      },
+      "description": {
+        "en": "Names separated by commas: each becomes a device. Empty: Unsorted and your first 30 collections.",
+        "fr": "Noms séparés par des virgules : chacune devient un appareil. Vide : Non triés et vos 30 premières collections.",
+        "de": "Namen durch Kommas getrennt: Jede wird ein Gerät. Leer: Unsortiert und deine ersten 30 Sammlungen.",
+        "es": "Nombres separados por comas: cada una se convierte en un dispositivo. Vacío: Sin ordenar y sus 30 primeras colecciones."
+      },
       "required": false,
-      "default": "celsius",
+      "default": ""
+    },
+    {
+      "key": "refresh_minutes",
+      "type": "select",
+      "label": {
+        "en": "Read Raindrop.io every",
+        "fr": "Lire Raindrop.io toutes les",
+        "de": "Raindrop.io lesen alle",
+        "es": "Leer Raindrop.io cada"
+      },
+      "description": {
+        "en": "New bookmarks are announced at the next read. Links saved from Gladys update the counters at once.",
+        "fr": "Les nouveaux favoris sont annoncés à la lecture suivante. Les liens enregistrés depuis Gladys mettent les compteurs à jour aussitôt.",
+        "de": "Neue Lesezeichen werden beim nächsten Lesen gemeldet. Aus Gladys gespeicherte Links aktualisieren die Zähler sofort.",
+        "es": "Los nuevos marcadores se anuncian en la siguiente lectura. Los enlaces guardados desde Gladys actualizan los contadores al instante."
+      },
+      "required": false,
+      "default": "15",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "15",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "60 minutes",
+            "fr": "60 minutes",
+            "de": "60 Minuten",
+            "es": "60 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of names and messages",
+        "fr": "Langue des noms et messages",
+        "de": "Sprache der Namen und Meldungen",
+        "es": "Idioma de nombres y mensajes"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Feature names are set when a device is added to Gladys.",
+        "fr": "Les noms des fonctionnalités sont fixés à l'ajout d'un appareil dans Gladys.",
+        "de": "Die Namen der Funktionen werden beim Hinzufügen eines Geräts zu Gladys festgelegt.",
+        "es": "Los nombres de las funciones se fijan al añadir un dispositivo a Gladys."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "bookmark_added",
+      "label": {
+        "en": "New Raindrop.io bookmark",
+        "fr": "Nouveau favori Raindrop.io",
+        "de": "Neues Raindrop.io-Lesezeichen",
+        "es": "Nuevo marcador de Raindrop.io"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A bookmark is added to Raindrop.io (those saved by this integration excepted). Announced at the next read.",
+        "fr": "Un favori est ajouté à Raindrop.io (hors favoris ajoutés par cette intégration). Annoncé à la lecture suivante.",
+        "de": "Ein Lesezeichen wird zu Raindrop.io hinzugefügt (außer denen dieser Integration). Gemeldet beim nächsten Lesen.",
+        "es": "Se añade un marcador a Raindrop.io (salvo los guardados por esta integración). Se anuncia en la siguiente lectura."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "collection",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "required": false,
+          "label": {
+            "en": "Collection",
+            "fr": "Collection",
+            "de": "Sammlung",
+            "es": "Colección"
+          },
+          "description": {
+            "en": "Empty: any collection. Only the collections added as devices are listed.",
+            "fr": "Vide : toute collection. Seules les collections ajoutées comme appareils sont proposées.",
+            "de": "Leer: jede Sammlung. Nur die als Geräte hinzugefügten Sammlungen werden angeboten.",
+            "es": "Vacío: cualquier colección. Solo se ofrecen las colecciones añadidas como dispositivos."
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "title",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "url",
+          "type": "string",
+          "label": {
+            "en": "Link",
+            "fr": "Lien",
+            "de": "Link",
+            "es": "Enlace"
+          }
+        },
+        {
+          "key": "domain",
+          "type": "string",
+          "label": {
+            "en": "Website",
+            "fr": "Site",
+            "de": "Website",
+            "es": "Sitio web"
+          }
+        },
+        {
+          "key": "excerpt",
+          "type": "string",
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          }
+        },
+        {
+          "key": "tags",
+          "type": "string",
+          "label": {
+            "en": "Tags",
+            "fr": "Tags",
+            "de": "Tags",
+            "es": "Etiquetas"
+          }
+        },
+        {
+          "key": "collection_name",
+          "type": "string",
+          "label": {
+            "en": "Collection",
+            "fr": "Collection",
+            "de": "Sammlung",
+            "es": "Colección"
+          }
+        },
+        {
+          "key": "bookmark_id",
+          "type": "number",
+          "label": {
+            "en": "Bookmark id",
+            "fr": "Identifiant du favori",
+            "de": "Lesezeichen-ID",
+            "es": "Id. del marcador"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "save_link",
+      "label": {
+        "en": "Save a link in Raindrop.io",
+        "fr": "Enregistrer un lien dans Raindrop.io",
+        "de": "Link in Raindrop.io speichern",
+        "es": "Guardar un enlace en Raindrop.io"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Saves a web address in a collection, with tags. A link already saved is left as it is.",
+        "fr": "Enregistre une adresse web dans une collection, avec des tags. Un lien déjà enregistré est laissé tel quel.",
+        "de": "Speichert eine Webadresse in einer Sammlung, mit Tags. Ein schon gespeicherter Link bleibt, wie er ist.",
+        "es": "Guarda una dirección web en una colección, con etiquetas. Un enlace ya guardado se deja tal cual."
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "url",
+          "type": "string",
+          "required": true,
+          "label": {
+            "en": "Link",
+            "fr": "Lien",
+            "de": "Link",
+            "es": "Enlace"
+          },
+          "placeholder": {
+            "en": "https://…",
+            "fr": "https://…",
+            "de": "https://…",
+            "es": "https://…"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Title (optional)",
+            "fr": "Titre (facultatif)",
+            "de": "Titel (optional)",
+            "es": "Título (opcional)"
+          },
+          "description": {
+            "en": "Empty: the title of the page.",
+            "fr": "Vide : le titre de la page.",
+            "de": "Leer: der Titel der Seite.",
+            "es": "Vacío: el título de la página."
+          }
+        },
+        {
+          "key": "collection",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Collection (optional)",
+            "fr": "Collection (facultatif)",
+            "de": "Sammlung (optional)",
+            "es": "Colección (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. Recipes",
+            "fr": "ex. Recettes",
+            "de": "z. B. Rezepte",
+            "es": "p. ej. Recetas"
+          },
+          "description": {
+            "en": "Its name in Raindrop.io. Empty: Unsorted.",
+            "fr": "Son nom dans Raindrop.io. Vide : Non triés.",
+            "de": "Name der Sammlung in Raindrop.io. Leer: Unsortiert.",
+            "es": "Su nombre en Raindrop.io. Vacío: Sin ordenar."
+          }
+        },
+        {
+          "key": "tags",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Tags (optional)",
+            "fr": "Tags (facultatif)",
+            "de": "Tags (optional)",
+            "es": "Etiquetas (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. dinner, italian",
+            "fr": "ex. dîner, italien",
+            "de": "z. B. Abendessen, italienisch",
+            "es": "p. ej. cena, italiana"
+          },
+          "description": {
+            "en": "Separated by commas.",
+            "fr": "Séparés par des virgules.",
+            "de": "Durch Kommas getrennt.",
+            "es": "Separadas por comas."
+          }
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "bookmark_id",
+          "type": "number",
+          "label": {
+            "en": "Bookmark id",
+            "fr": "Identifiant du favori",
+            "de": "Lesezeichen-ID",
+            "es": "Id. del marcador"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title",
+            "fr": "Titre",
+            "de": "Titel",
+            "es": "Título"
+          }
+        },
+        {
+          "key": "already_saved",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Already saved",
+            "fr": "Déjà enregistré",
+            "de": "Schon gespeichert",
+            "es": "Ya guardado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "read_latest",
+      "label": {
+        "en": "Read the latest Raindrop.io bookmarks",
+        "fr": "Lire les derniers favoris Raindrop.io",
+        "de": "Neueste Raindrop.io-Lesezeichen lesen",
+        "es": "Leer los últimos marcadores de Raindrop.io"
+      },
+      "description": {
+        "en": "Reads the newest bookmarks, of every collection or of one, to send them in a message.",
+        "fr": "Lit les favoris les plus récents, de toutes les collections ou d'une seule, pour les envoyer dans un message.",
+        "de": "Liest die neuesten Lesezeichen, aller Sammlungen oder einer, um sie in einer Nachricht zu senden.",
+        "es": "Lee los marcadores más recientes, de todas las colecciones o de una, para enviarlos en un mensaje."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "collection",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Collection (optional)",
+            "fr": "Collection (facultatif)",
+            "de": "Sammlung (optional)",
+            "es": "Colección (opcional)"
+          },
+          "placeholder": {
+            "en": "e.g. Recipes",
+            "fr": "ex. Recettes",
+            "de": "z. B. Rezepte",
+            "es": "p. ej. Recetas"
+          },
+          "description": {
+            "en": "Empty: every collection.",
+            "fr": "Vide : toutes les collections.",
+            "de": "Leer: alle Sammlungen.",
+            "es": "Vacío: todas las colecciones."
+          }
+        },
+        {
+          "key": "count",
+          "type": "select",
+          "required": false,
+          "default": "5",
+          "label": {
+            "en": "Number of bookmarks",
+            "fr": "Nombre de favoris",
+            "de": "Anzahl der Lesezeichen",
+            "es": "Número de marcadores"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": {
+                "en": "1",
+                "fr": "1",
+                "de": "1",
+                "es": "1"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "3",
+                "fr": "3",
+                "de": "3",
+                "es": "3"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "en": "5",
+                "fr": "5",
+                "de": "5",
+                "es": "5"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "count",
+          "type": "number",
+          "label": {
+            "en": "Number of bookmarks read",
+            "fr": "Nombre de favoris lus",
+            "de": "Anzahl gelesener Lesezeichen",
+            "es": "Número de marcadores leídos"
+          }
+        },
+        {
+          "key": "bookmarks",
+          "type": "string",
+          "label": {
+            "en": "Bookmarks, one per line",
+            "fr": "Favoris, un par ligne",
+            "de": "Lesezeichen, eines pro Zeile",
+            "es": "Marcadores, uno por línea"
+          }
+        },
+        {
+          "key": "latest_title",
+          "type": "string",
+          "label": {
+            "en": "Title of the newest bookmark",
+            "fr": "Titre du favori le plus récent",
+            "de": "Titel des neuesten Lesezeichens",
+            "es": "Título del marcador más reciente"
+          }
+        },
+        {
+          "key": "latest_url",
+          "type": "string",
+          "label": {
+            "en": "Address of the newest bookmark",
+            "fr": "Adresse du favori le plus récent",
+            "de": "Adresse des neuesten Lesezeichens",
+            "es": "Dirección del marcador más reciente"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "bookmarks",
+      "label": {
+        "en": "Raindrop.io",
+        "fr": "Raindrop.io",
+        "de": "Raindrop.io",
+        "es": "Raindrop.io"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Newest bookmarks, counters and a form to save a link.",
+        "fr": "Derniers favoris, compteurs et formulaire pour enregistrer un lien.",
+        "de": "Neueste Lesezeichen, Zähler und ein Formular zum Speichern eines Links.",
+        "es": "Últimos marcadores, contadores y un formulario para guardar un enlace."
+      },
+      "icon": "bookmark",
+      "settings": [
+        {
+          "key": "collection",
+          "type": "select",
+          "source": "devices",
+          "required": false,
+          "label": {
+            "en": "Collection",
+            "fr": "Collection",
+            "de": "Sammlung",
+            "es": "Colección"
+          },
+          "description": {
+            "en": "Empty: every collection. The form saves in this collection, else in Unsorted.",
+            "fr": "Vide : toutes les collections. Le formulaire enregistre dans cette collection, sinon dans Non triés.",
+            "de": "Leer: alle Sammlungen. Das Formular speichert in dieser Sammlung, sonst in Unsortiert.",
+            "es": "Vacío: todas las colecciones. El formulario guarda en esta colección, si no en Sin ordenar."
+          }
+        },
+        {
+          "key": "show_counters",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the counters",
+            "fr": "Afficher les compteurs",
+            "de": "Zähler anzeigen",
+            "es": "Mostrar los contadores"
+          }
+        },
+        {
+          "key": "show_save",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the Save button",
+            "fr": "Afficher le bouton Enregistrer",
+            "de": "Speichern-Knopf anzeigen",
+            "es": "Mostrar el botón Guardar"
+          }
+        }
+      ]
     }
   ]
 }

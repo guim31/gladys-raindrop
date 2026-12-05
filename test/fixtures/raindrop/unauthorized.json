@@ -1,0 +1,6 @@
+{
+  "result": false,
+  "status": 401,
+  "errorMessage": "Incorrect access_token",
+  "auth": false
+}

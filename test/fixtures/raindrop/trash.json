@@ -1,0 +1,40 @@
+{
+  "result": true,
+  "items": [
+    {
+      "_id": 900000000,
+      "link": "https://example.org/old",
+      "title": "Old page",
+      "excerpt": "",
+      "note": "",
+      "type": "article",
+      "user": {
+        "$id": 1000001
+      },
+      "cover": "",
+      "media": [],
+      "tags": [],
+      "important": false,
+      "removed": false,
+      "created": "2026-10-01T10:00:00.000Z",
+      "lastUpdate": "2026-10-01T10:00:00.000Z",
+      "domain": "example.org",
+      "collection": {
+        "$id": -99
+      },
+      "collectionId": -99,
+      "sort": 900000000,
+      "highlights": [],
+      "creatorRef": {
+        "_id": 1000001,
+        "fullName": "Camille Demo"
+      },
+      "broken": false,
+      "cache": {
+        "status": "ready"
+      }
+    }
+  ],
+  "count": 1,
+  "collectionId": -99
+}

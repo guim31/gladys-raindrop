@@ -1,0 +1,6 @@
+{
+  "result": false,
+  "status": 401,
+  "errorMessage": "Unauthorized",
+  "auth": false
+}
