@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Added
 
 - A Raindrop.io device for the account: bookmarks, unsorted bookmarks and the
@@ -27,4 +29,5 @@ the notes of the version's GitHub Release.
   requests a minute).
 - Texts and documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-raindrop/commits/main
+[Unreleased]: https://github.com/guim31/gladys-raindrop/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-raindrop/releases/tag/v1.0.0
