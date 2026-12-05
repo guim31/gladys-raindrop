@@ -1,0 +1,172 @@
+{
+  "result": true,
+  "items": [
+    {
+      "_id": 900000005,
+      "link": "https://www.example.org/recettes/risotto",
+      "title": "Risotto aux champignons",
+      "excerpt": "Un risotto crémeux en 30 minutes.",
+      "note": "",
+      "type": "article",
+      "user": {
+        "$id": 1000001
+      },
+      "cover": "",
+      "media": [],
+      "tags": ["dîner", "italien"],
+      "important": false,
+      "removed": false,
+      "created": "2026-12-04T18:20:11.000Z",
+      "lastUpdate": "2026-12-04T18:20:11.000Z",
+      "domain": "example.org",
+      "collection": {
+        "$id": 50000001
+      },
+      "collectionId": 50000001,
+      "sort": 900000005,
+      "highlights": [],
+      "creatorRef": {
+        "_id": 1000001,
+        "fullName": "Camille Demo"
+      },
+      "broken": false,
+      "cache": {
+        "status": "ready"
+      }
+    },
+    {
+      "_id": 900000004,
+      "link": "https://example.com/blog/release-notes",
+      "title": "Release notes",
+      "excerpt": "What changed this month.",
+      "note": "",
+      "type": "article",
+      "user": {
+        "$id": 1000001
+      },
+      "cover": "",
+      "media": [],
+      "tags": [],
+      "important": false,
+      "removed": false,
+      "created": "2026-12-03T09:02:45.000Z",
+      "lastUpdate": "2026-12-03T09:02:45.000Z",
+      "domain": "example.com",
+      "collection": {
+        "$id": -1
+      },
+      "collectionId": -1,
+      "sort": 900000004,
+      "highlights": [],
+      "creatorRef": {
+        "_id": 1000001,
+        "fullName": "Camille Demo"
+      },
+      "broken": false,
+      "cache": {
+        "status": "ready"
+      }
+    },
+    {
+      "_id": 900000003,
+      "link": "https://www.example.net/tarte",
+      "title": "Tarte aux pommes",
+      "excerpt": "",
+      "note": "",
+      "type": "article",
+      "user": {
+        "$id": 1000001
+      },
+      "cover": "",
+      "media": [],
+      "tags": ["dessert"],
+      "important": false,
+      "removed": false,
+      "created": "2026-12-01T16:40:00.000Z",
+      "lastUpdate": "2026-12-01T16:40:00.000Z",
+      "domain": "example.net",
+      "collection": {
+        "$id": 50000001
+      },
+      "collectionId": 50000001,
+      "sort": 900000003,
+      "highlights": [],
+      "creatorRef": {
+        "_id": 1000001,
+        "fullName": "Camille Demo"
+      },
+      "broken": false,
+      "cache": {
+        "status": "ready"
+      }
+    },
+    {
+      "_id": 900000002,
+      "link": "https://example.org/long-read",
+      "title": "Long read",
+      "excerpt": "A long article to read later.",
+      "note": "",
+      "type": "article",
+      "user": {
+        "$id": 1000001
+      },
+      "cover": "",
+      "media": [],
+      "tags": [],
+      "important": false,
+      "removed": false,
+      "created": "2026-11-28T21:15:30.000Z",
+      "lastUpdate": "2026-11-28T21:15:30.000Z",
+      "domain": "example.org",
+      "collection": {
+        "$id": 50000002
+      },
+      "collectionId": 50000002,
+      "sort": 900000002,
+      "highlights": [],
+      "creatorRef": {
+        "_id": 1000001,
+        "fullName": "Camille Demo"
+      },
+      "broken": false,
+      "cache": {
+        "status": "ready"
+      }
+    },
+    {
+      "_id": 900000001,
+      "link": "https://video.example.com/watch?v=abc",
+      "title": "A video",
+      "excerpt": "",
+      "note": "",
+      "type": "video",
+      "user": {
+        "$id": 1000001
+      },
+      "cover": "",
+      "media": [],
+      "tags": ["video"],
+      "important": false,
+      "removed": false,
+      "created": "2026-11-20T07:05:00.000Z",
+      "lastUpdate": "2026-11-20T07:05:00.000Z",
+      "domain": "video.example.com",
+      "collection": {
+        "$id": -1
+      },
+      "collectionId": -1,
+      "sort": 900000001,
+      "highlights": [],
+      "creatorRef": {
+        "_id": 1000001,
+        "fullName": "Camille Demo"
+      },
+      "broken": false,
+      "cache": {
+        "status": "ready"
+      }
+    }
+  ],
+  "count": 5,
+  "collectionId": 0
+}

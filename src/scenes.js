@@ -1,41 +1,37 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions (manifest `scene_actions`):
+// - save_link: save a link in a collection, with tags — the link of a camera
+//   clip, a recipe sent by message, a page to read later;
+// - read_latest: the newest bookmarks, to send them in a message.
+// A failure is thrown as an ActionFailure: Gladys shows it in red.
 // -----------------------------------------------------------------------------
 
-import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
-
-const logger = createLogger({ name: 'scenes' });
+export const READ_COUNTS = ['1', '3', '5', '10'];
+const DEFAULT_COUNT = 5;
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async save_link(hub, { fields = {} }) {
+    const { id, title, existed } = await hub.save({
+      url: fields.url,
+      title: fields.title,
+      collection: fields.collection,
+      tags: fields.tags,
+    });
+    return { bookmark_id: id, title, already_saved: existed };
+  },
+
+  async read_latest(hub, { fields = {} }) {
+    // An action gets no default from Gladys (#3155): an empty count is 5.
+    const count = READ_COUNTS.includes(String(fields.count)) ? Number(fields.count) : DEFAULT_COUNT;
+    const bookmarks = await hub.readLatest({ collection: fields.collection, count });
+    return {
+      count: bookmarks.length,
+      bookmarks: bookmarks
+        .map((b) => `${b.title} — ${b.url}`)
+        .join('\n')
+        .slice(0, 10_000),
+      latest_title: bookmarks[0]?.title ?? '',
+      latest_url: bookmarks[0]?.url ?? '',
+    };
   },
 };

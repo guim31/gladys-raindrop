@@ -1,0 +1,28 @@
+{
+  "result": true,
+  "items": [
+    {
+      "_id": 50000003,
+      "access": {
+        "level": 4,
+        "draggable": true
+      },
+      "color": "#0c797d",
+      "count": 0,
+      "cover": [],
+      "created": "2024-10-09T11:49:53.518Z",
+      "expanded": false,
+      "lastUpdate": "2026-12-04T18:20:11.000Z",
+      "public": false,
+      "sort": 50000003,
+      "title": "Desserts",
+      "user": {
+        "$id": 1000001
+      },
+      "view": "list",
+      "parent": {
+        "$id": 50000001
+      }
+    }
+  ]
+}
