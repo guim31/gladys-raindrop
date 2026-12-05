@@ -130,7 +130,12 @@ test('network errors, timeouts, a captive portal, a server error and a 404', asy
     timeout: 20,
     fetch: (url, init) =>
       new Promise((resolve, reject) => {
-        init.signal.addEventListener('abort', () => reject(init.signal.reason));
+        // AbortSignal.timeout does not hold the event loop (Node 22): this does.
+        const hold = setTimeout(() => resolve(new Response('{}')), 1000);
+        init.signal.addEventListener('abort', () => {
+          clearTimeout(hold);
+          reject(init.signal.reason);
+        });
       }),
   });
   assert.equal((await failure(slow.user())).kind, 'timeout');
